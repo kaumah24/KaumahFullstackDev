@@ -13,7 +13,7 @@
   },
   "devDependencies": {
     "eslint": "^8.57.0",
-    "htmlhint": "^0.15.3",
+    "htmlhint": "^1.1.4",
     "prettier": "^3.2.5",
     "stylelint": "^16.2.1",
     "stylelint-config-standard": "^36.0.0"
