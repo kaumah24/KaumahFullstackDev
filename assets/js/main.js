@@ -39,12 +39,15 @@
 
   /**
    * Preloader
+   * Removes the loading spinner once the page is fully loaded.
+   * A timeout safety net ensures it never gets stuck if the load
+   * event never fires (e.g. blocked resource or restricted environment).
    */
   const preloader = document.querySelector('#preloader');
   if (preloader) {
-    window.addEventListener('load', () => {
-      preloader.remove();
-    });
+    const removePreloader = () => preloader.remove();
+    window.addEventListener('load', removePreloader);
+    setTimeout(removePreloader, 3000);
   }
 
   /**
