@@ -1,0 +1,29 @@
+{
+  "name": "Kaumah Tadeo | Full-Stack Developer & Software Engineer",
+  "short_name": "Kaumah Portfolio",
+  "description": "Professional portfolio of Kaumah Tadeo — Full-Stack Developer and Software Engineer based in Kampala, Uganda. Specializing in mobile apps, web applications, and scalable custom software.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a0a0c",
+  "theme_color": "#00f2ff",
+  "lang": "en",
+  "dir": "ltr",
+  "icons": [
+    {
+      "src": "assets/img/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/img/image1.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ],
+  "categories": ["portfolio", "developer", "software"],
+  "screenshots": []
+}

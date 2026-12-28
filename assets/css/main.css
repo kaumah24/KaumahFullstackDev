@@ -73,9 +73,113 @@
   --contrast-color: #ffffff;
 }
 
+/* Light theme — follows the browser's color scheme */
+@media (prefers-color-scheme: light) {
+  :root {
+    --background-color: #f8fafc;
+    --default-color: #1e293b;
+    --heading-color: #0f172a;
+    --accent-color: #0ea5e9;
+    --surface-color: #ffffff;
+    --contrast-color: #ffffff;
+    --nav-bg: rgba(248, 250, 252, 0.85);
+  }
+
+  .light-background {
+    --background-color: #f1f5f9;
+    --surface-color: #ffffff;
+    --default-color: #1e293b;
+    --heading-color: #0f172a;
+  }
+
+  .dark-background {
+    --background-color: #e2e8f0;
+    --default-color: #334155;
+    --heading-color: #0f172a;
+    --surface-color: #f1f5f9;
+    --contrast-color: #ffffff;
+  }
+
+  .nav-bg, header, .header {
+    background: var(--nav-bg) !important;
+  }
+}
+
+/* Manual theme override classes */
+.theme-light {
+  --background-color: #f8fafc;
+  --default-color: #1e293b;
+  --heading-color: #0f172a;
+  --accent-color: #0ea5e9;
+  --surface-color: #ffffff;
+  --contrast-color: #ffffff;
+  --nav-bg: rgba(248, 250, 252, 0.85);
+}
+
+.theme-light .light-background {
+  --background-color: #f1f5f9;
+  --surface-color: #ffffff;
+  --default-color: #1e293b;
+  --heading-color: #0f172a;
+}
+
+.theme-light .dark-background {
+  --background-color: #e2e8f0;
+  --default-color: #334155;
+  --heading-color: #0f172a;
+  --surface-color: #f1f5f9;
+  --contrast-color: #ffffff;
+}
+
 /* Smooth scroll */
 :root {
   scroll-behavior: smooth;
+}
+
+/* Theme transition — avoid flash when switching */
+* {
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+
+/* Theme toggle button */
+.theme-toggle {
+  position: absolute;
+  top: 1.2rem;
+  right: 1.2rem;
+  z-index: 100;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  background: var(--surface-color);
+  color: var(--default-color);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  transition: transform 0.2s ease, background-color 0.3s ease, color 0.3s ease;
+}
+
+.theme-toggle:hover {
+  transform: rotate(15deg) scale(1.05);
+}
+
+.theme-toggle i {
+  font-size: 1.1rem;
+  pointer-events: none;
+}
+
+.theme-toggle .bi-sun-fill {
+  display: none;
+}
+
+.theme-dark .theme-toggle .bi-moon-stars {
+  display: none;
+}
+
+.theme-dark .theme-toggle .bi-sun-fill {
+  display: inline;
 }
 
 /*--------------------------------------------------------------

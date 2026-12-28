@@ -72,6 +72,14 @@
   <link href="assets/img/favicon.svg" rel="icon" type="image/svg+xml">
   <link href="assets/img/favicon.svg" rel="apple-touch-icon">
 
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#00f2ff">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Kaumah Portfolio">
+
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -113,6 +121,12 @@
           class="bi bi-tiktok"></i></a>
       <a href="https://wa.me/256743626433" class="whatsapp"><i class="bi bi-whatsapp"></i></a>
     </div>
+
+    <!-- Theme toggle -->
+    <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark/light theme" title="Toggle theme">
+      <i class="bi bi-moon-stars"></i>
+      <i class="bi bi-sun-fill"></i>
+    </button>
 
     <nav id="navmenu" class="navmenu">
       <ul>
@@ -279,62 +293,6 @@
     </section>
     <!-- /About Section -->
 
-    <!-- Testimonials Section -->
-    <section id="testimonials" class="testimonials section light-background">
-
-      <div class="container" data-aos="fade-up" data-aos-delay="100">
-
-        <!-- Section Title -->
-        <div class="container section-title" data-aos="fade-up">
-          <h2>Client Feedback</h2>
-          <p>What collaborators say about working together.</p>
-        </div>
-
-        <div class="row gy-4 gx-4">
-          <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="200">
-            <div class="testimonial-item">
-              <div class="stars">
-                <i class="bi bi-star-fill"></i>
-                <i class="bi bi-star-fill"></i>
-                <i class="bi bi-star-fill"></i>
-                <i class="bi bi-star-fill"></i>
-                <i class="bi bi-star-fill"></i>
-              </div>
-              <p>Kaumah delivered a clean, production-ready React frontend ahead of schedule. Communication was clear and the code was easy to maintain.</p>
-              <h4>— Sarah M., Product Manager</h4>
-            </div>
-          </div>
-          <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="300">
-            <div class="testimonial-item">
-              <div class="stars">
-                <i class="bi bi-star-fill"></i>
-                <i class="bi bi-star-fill"></i>
-                <i class="bi bi-star-fill"></i>
-                <i class="bi bi-star-fill"></i>
-                <i class="bi bi-star-fill"></i>
-              </div>
-              <p>Professional, responsive, and strong on architecture. The debugging session saved us days of back-and-forth.</p>
-              <h4>— James O., CTO, HealthTech Startup</h4>
-            </div>
-          </div>
-          <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="400">
-            <div class="testimonial-item">
-              <div class="stars">
-                <i class="bi bi-star-fill"></i>
-                <i class="bi bi-star-fill"></i>
-                <i class="bi bi-star-fill"></i>
-                <i class="bi bi-star-fill"></i>
-                <i class="bi bi-star-fill"></i>
-              </div>
-              <p>Great eye for UI/UX. The landing page he built converted better than anything we'd run before.</p>
-              <h4>— Aisha K., Founder, E-Commerce Brand</h4>
-            </div>
-          </div>
-        </div>
-
-      </div>
-
-    </section><!-- /Testimonials Section -->
 
     <!-- Skills Section -->
     <section id="skills" class="skills section light-background">

@@ -83,6 +83,7 @@
     });
   }
   window.addEventListener('load', aosInit);
+  window.addEventListener('load', themeInit);
 
   /**
    * Init typed.js
@@ -231,6 +232,57 @@
   document.addEventListener('scroll', navmenuScrollspy);
 
   /**
+   * Theme system — respects browser preference, persists choice, allows manual toggle
+   */
+  function themeInit() {
+    const toggle = document.getElementById('theme-toggle');
+    const html = document.documentElement;
+    const STORAGE_KEY = 'kaumah-theme';
+
+    const savedTheme = localStorage.getItem(STORAGE_KEY);
+    const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+    function setTheme(theme) {
+      if (theme === 'light') {
+        html.classList.remove('theme-dark');
+        html.classList.add('theme-light');
+        localStorage.setItem(STORAGE_KEY, 'light');
+      } else {
+        html.classList.remove('theme-light');
+        html.classList.add('theme-dark');
+        localStorage.setItem(STORAGE_KEY, 'dark');
+      }
+      updateToggleIcon();
+    }
+
+    function updateToggleIcon() {
+      if (!toggle) return;
+      const isDark = html.classList.contains('theme-dark');
+      toggle.querySelector('.bi-moon-stars').style.display = isDark ? 'none' : 'inline';
+      toggle.querySelector('.bi-sun-fill').style.display = isDark ? 'inline' : 'none';
+    }
+
+    // Initialize: saved preference > system preference > default dark
+    if (savedTheme) {
+      setTheme(savedTheme);
+    } else {
+      setTheme(systemDark ? 'dark' : 'light');
+    }
+
+    // Listen for system theme changes (only when no manual choice saved)
+    if (!savedTheme) {
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+        setTheme(e.matches ? 'dark' : 'light');
+      });
+    }
+
+    toggle.addEventListener('click', () => {
+      const isDark = html.classList.contains('theme-dark');
+      setTheme(isDark ? 'light' : 'dark');
+    });
+  }
+
+  /**
    * Dynamic Age and Year
    */
   function updateDynamicInfo() {
@@ -307,6 +359,21 @@
       } finally {
         if (submitBtn) submitBtn.disabled = false;
       }
+    });
+  }
+
+  /**
+   * Register service worker for PWA support
+   */
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js')
+        .then((registration) => {
+          console.log('SW registered: ', registration.scope);
+        })
+        .catch((registrationError) => {
+          console.log('SW registration failed: ', registrationError);
+        });
     });
   }
 
