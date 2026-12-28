@@ -33,7 +33,18 @@
   --default-font: "Inter", system-ui, -apple-system, sans-serif;
   --heading-font: "Outfit", sans-serif;
   --nav-font: "Outfit", sans-serif;
+  --mono-font: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
+
+/* Typography utilities */
+.font-mono {
+  font-family: var(--mono-font);
+}
+
+.text-sm { font-size: 0.875rem; }
+.text-lg { font-size: 1.125rem; }
+.text-xl { font-size: 1.25rem; }
+.leading-relaxed { line-height: 1.625; }
 
 /* Global Colors */
 :root { 
@@ -66,120 +77,59 @@
 }
 
 .dark-background {
-  --background-color: #040b14;
-  --default-color: #ffffff;
+  --background-color: #0a0a0c;
+  --default-color: #e0e0e0;
   --heading-color: #ffffff;
-  --surface-color: #151f2b;
+  --surface-color: #1a1a1c;
   --contrast-color: #ffffff;
 }
 
-/* Light theme — follows the browser's color scheme */
-@media (prefers-color-scheme: light) {
-  :root {
-    --background-color: #f8fafc;
-    --default-color: #1e293b;
-    --heading-color: #0f172a;
-    --accent-color: #0ea5e9;
-    --surface-color: #ffffff;
-    --contrast-color: #ffffff;
-    --nav-bg: rgba(248, 250, 252, 0.85);
-  }
-
-  .light-background {
-    --background-color: #f1f5f9;
-    --surface-color: #ffffff;
-    --default-color: #1e293b;
-    --heading-color: #0f172a;
-  }
-
-  .dark-background {
-    --background-color: #e2e8f0;
-    --default-color: #334155;
-    --heading-color: #0f172a;
-    --surface-color: #f1f5f9;
-    --contrast-color: #ffffff;
-  }
-
-  .nav-bg, header, .header {
-    background: var(--nav-bg) !important;
-  }
-}
-
-/* Manual theme override classes */
-.theme-light {
-  --background-color: #f8fafc;
-  --default-color: #1e293b;
-  --heading-color: #0f172a;
-  --accent-color: #0ea5e9;
-  --surface-color: #ffffff;
-  --contrast-color: #ffffff;
-  --nav-bg: rgba(248, 250, 252, 0.85);
-}
-
-.theme-light .light-background {
-  --background-color: #f1f5f9;
-  --surface-color: #ffffff;
-  --default-color: #1e293b;
-  --heading-color: #0f172a;
-}
-
-.theme-light .dark-background {
-  --background-color: #e2e8f0;
-  --default-color: #334155;
-  --heading-color: #0f172a;
-  --surface-color: #f1f5f9;
-  --contrast-color: #ffffff;
-}
-
-/* Smooth scroll */
+/* Smooth scroll — honor reduced motion preference */
 :root {
   scroll-behavior: smooth;
 }
 
-/* Theme transition — avoid flash when switching */
-* {
-  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
-/* Theme toggle button */
-.theme-toggle {
+/* Skip to content — accessibility */
+.skip-link {
   position: absolute;
-  top: 1.2rem;
-  right: 1.2rem;
-  z-index: 100;
-  width: 44px;
-  height: 44px;
-  border: none;
-  border-radius: 50%;
-  background: var(--surface-color);
-  color: var(--default-color);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-  transition: transform 0.2s ease, background-color 0.3s ease, color 0.3s ease;
+  top: -40px;
+  left: 0;
+  background: var(--accent-color);
+  color: #000;
+  padding: 0.6rem 1rem;
+  z-index: 10000;
+  transition: top 0.3s;
+  text-decoration: underline;
+  font-weight: 600;
 }
 
-.theme-toggle:hover {
-  transform: rotate(15deg) scale(1.05);
+.skip-link:focus {
+  top: 0;
 }
 
-.theme-toggle i {
-  font-size: 1.1rem;
-  pointer-events: none;
-}
-
-.theme-toggle .bi-sun-fill {
-  display: none;
-}
-
-.theme-dark .theme-toggle .bi-moon-stars {
-  display: none;
-}
-
-.theme-dark .theme-toggle .bi-sun-fill {
-  display: inline;
+/* Visible focus states for keyboard navigation */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+#main-content:focus {
+  outline: 3px solid var(--accent-color);
+  outline-offset: 2px;
 }
 
 /*--------------------------------------------------------------
@@ -547,6 +497,73 @@ h6 {
   100% {
     transform: rotate(360deg);
   }
+}
+
+/*--------------------------------------------------------------
+# PWA Install Banner
+--------------------------------------------------------------*/
+.pwa-install-banner {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--surface-color);
+  color: var(--default-color);
+  border-top: 1px solid color-mix(in srgb, var(--accent-color), transparent 70%);
+  z-index: 1000;
+  box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.3);
+  animation: slideUp 0.3s ease-out;
+}
+
+@keyframes slideUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+.pwa-banner-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.9rem 1.2rem;
+  gap: 1rem;
+}
+
+.pwa-banner-text {
+  font-size: 0.9rem;
+  flex: 1;
+  opacity: 0.9;
+}
+
+.pwa-btn-install {
+  background: var(--accent-color);
+  color: #000;
+  border: none;
+  border-radius: 4px;
+  padding: 0.5rem 1rem;
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.pwa-btn-install:hover {
+  opacity: 0.9;
+}
+
+.pwa-btn-dismiss {
+  background: transparent;
+  border: none;
+  color: var(--default-color);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 0.4rem;
+  opacity: 0.6;
+}
+
+.pwa-btn-dismiss:hover {
+  opacity: 1;
 }
 
 /*--------------------------------------------------------------

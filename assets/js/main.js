@@ -83,7 +83,6 @@
     });
   }
   window.addEventListener('load', aosInit);
-  window.addEventListener('load', themeInit);
 
   /**
    * Init typed.js
@@ -113,7 +112,7 @@
   if (skillsSection && 'IntersectionObserver' in window) {
     const progressFills = document.querySelectorAll('.progress-fill');
     progressFills.forEach(fill => {
-      fill.dataset.targetWidth = fill.style.width;
+      fill.dataset.targetWidth = fill.dataset.width || '75%';
       fill.style.width = '0%';
       fill.style.transition = 'width 1.2s cubic-bezier(0.4, 0, 0.2, 1)';
     });
@@ -232,57 +231,6 @@
   document.addEventListener('scroll', navmenuScrollspy);
 
   /**
-   * Theme system — respects browser preference, persists choice, allows manual toggle
-   */
-  function themeInit() {
-    const toggle = document.getElementById('theme-toggle');
-    const html = document.documentElement;
-    const STORAGE_KEY = 'kaumah-theme';
-
-    const savedTheme = localStorage.getItem(STORAGE_KEY);
-    const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-
-    function setTheme(theme) {
-      if (theme === 'light') {
-        html.classList.remove('theme-dark');
-        html.classList.add('theme-light');
-        localStorage.setItem(STORAGE_KEY, 'light');
-      } else {
-        html.classList.remove('theme-light');
-        html.classList.add('theme-dark');
-        localStorage.setItem(STORAGE_KEY, 'dark');
-      }
-      updateToggleIcon();
-    }
-
-    function updateToggleIcon() {
-      if (!toggle) return;
-      const isDark = html.classList.contains('theme-dark');
-      toggle.querySelector('.bi-moon-stars').style.display = isDark ? 'none' : 'inline';
-      toggle.querySelector('.bi-sun-fill').style.display = isDark ? 'inline' : 'none';
-    }
-
-    // Initialize: saved preference > system preference > default dark
-    if (savedTheme) {
-      setTheme(savedTheme);
-    } else {
-      setTheme(systemDark ? 'dark' : 'light');
-    }
-
-    // Listen for system theme changes (only when no manual choice saved)
-    if (!savedTheme) {
-      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
-        setTheme(e.matches ? 'dark' : 'light');
-      });
-    }
-
-    toggle.addEventListener('click', () => {
-      const isDark = html.classList.contains('theme-dark');
-      setTheme(isDark ? 'light' : 'dark');
-    });
-  }
-
-  /**
    * Dynamic Age and Year
    */
   function updateDynamicInfo() {
@@ -375,6 +323,73 @@
           console.log('SW registration failed: ', registrationError);
         });
     });
+  }
+
+  /**
+   * PWA install prompt — shows an install banner on full load for capable
+   * browsers (Android Chrome/Edge). iOS Safari shows an "Add to Home Screen"
+   * hint instead, since it does not fire beforeinstallprompt.
+   */
+  let deferredPrompt = null;
+  const installBanner = document.getElementById('pwa-install-banner');
+  const installBtn = document.getElementById('pwa-install-btn');
+  const dismissBtn = document.getElementById('pwa-dismiss-btn');
+
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+
+  if (installBanner && installBtn && dismissBtn) {
+    // Capture the beforeinstallprompt event
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      showInstallBanner();
+    });
+
+    // If already installed, never show the banner
+    window.addEventListener('appinstalled', () => {
+      installBanner.style.display = 'none';
+      deferredPrompt = null;
+    });
+
+    function showInstallBanner() {
+      // Only show on mobile/tablet, not desktop
+      const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+      if (!isMobile) return;
+      installBanner.style.display = 'flex';
+    }
+
+    installBtn.addEventListener('click', () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then((choiceResult) => {
+          if (choiceResult.outcome === 'accepted') {
+            console.log('PWA installed');
+          }
+          deferredPrompt = null;
+        });
+      }
+      installBanner.style.display = 'none';
+    });
+
+    dismissBtn.addEventListener('click', () => {
+      installBanner.style.display = 'none';
+    });
+
+    // iOS: show an "Add to Home Screen" hint on full load
+    if (isIOS && installBanner) {
+      window.addEventListener('load', () => {
+        // Small delay so it doesn't compete with the preloader
+        setTimeout(() => {
+          const alreadyInstalled = window.navigator.standalone === true;
+          if (!alreadyInstalled) {
+            installBanner.querySelector('.pwa-banner-text').textContent =
+              'Install this app: tap Share → Add to Home Screen';
+            installBtn.style.display = 'none';
+            installBanner.style.display = 'flex';
+          }
+        }, 2500);
+      });
+    }
   }
 
 })();
