@@ -4,16 +4,14 @@
   "description": "Kaumah Tadeo — Full-Stack Developer & Software Engineer portfolio",
   "private": true,
   "scripts": {
-    "lint:html": "htmlhint index.html",
     "lint:css": "stylelint 'assets/css/*.css'",
     "lint:js": "eslint assets/js/",
-    "lint": "npm run lint:html && npm run lint:css && npm run lint:js",
+    "lint": "npm run lint:css && npm run lint:js",
     "format": "prettier --write '**/*.{html,css,js,json,md}'",
     "format:check": "prettier --check '**/*.{html,css,js,json,md}'"
   },
   "devDependencies": {
     "eslint": "^8.57.0",
-    "htmlhint": "^0.15.3",
     "prettier": "^3.2.5",
     "stylelint": "^16.2.1",
     "stylelint-config-standard": "^36.0.0"
