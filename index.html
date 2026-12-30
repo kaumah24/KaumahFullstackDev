@@ -85,6 +85,78 @@
   }
   </script>
 
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "MFlix",
+    "applicationCategory": "EntertainmentApplication",
+    "operatingSystem": "Web",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD",
+      "availability": "https://schema.org/InStock"
+    },
+    "description": "High-performance movie streaming application built with React and Firebase. Features real-time database, user authentication, watchlists, ratings, and responsive UI optimized for cinematic browsing.",
+    "url": "https://mfilx-7b1f4.web.app/",
+    "image": "https://kaumahfullstackdeveloper.netlify.app/assets/img/mflix_web.png",
+    "author": {
+      "@type": "Person",
+      "name": "Kaumah Tadeo"
+    },
+    "keywords": "React, Firebase, Movie Streaming, Tailwind CSS"
+  }
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Allegro",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD",
+      "availability": "https://schema.org/InStock"
+    },
+    "description": "Full-scale e-commerce marketplace featuring multi-vendor support, secure payments through Supabase, real-time inventory tracking, advanced filtering and search, and an advanced admin dashboard for inventory management.",
+    "url": "https://allegromarketplace.netlify.app/",
+    "image": "https://kaumahfullstackdeveloper.netlify.app/assets/img/allegro_web.png",
+    "author": {
+      "@type": "Person",
+      "name": "Kaumah Tadeo"
+    },
+    "keywords": "React, Supabase, E-commerce, REST API, Marketplace"
+  }
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Engineer Fred",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD",
+      "availability": "https://schema.org/InStock"
+    },
+    "description": "Professional landing page and portfolio for a construction engineer, focusing on project showcasing and high-conversion lead generation. Features interactive project gallery, custom quotation request system, and optimized for local SEO.",
+    "url": "https://engineerfred.netlify.app/",
+    "image": "https://kaumahfullstackdeveloper.netlify.app/assets/img/engineer_fred_web.png",
+    "author": {
+      "@type": "Person",
+      "name": "Kaumah Tadeo"
+    },
+    "keywords": "Construction, Landing Page, SEO, Responsive UI, Lead Generation"
+  }
+  </script>
+
   <!-- Favicons -->
   <link href="assets/img/favicon.svg" rel="icon" type="image/svg+xml">
   <link href="assets/img/image3.jpeg" rel="apple-touch-icon" sizes="180x180">
@@ -115,6 +187,9 @@
   <link href="assets/css/main.css" rel="stylesheet">
   <link rel="preload" as="style" href="assets/css/main.css">
 
+  <!-- Plausible Analytics (privacy-friendly, 1 KB, no cookies) -->
+  <script defer data-domain="kaumahfullstackdeveloper.netlify.app" src="https://plausible.io/js/script.js"></script>
+
 </head>
 
 <body class="index-page">
@@ -126,7 +201,10 @@
   <header id="header" class="header dark-background d-flex flex-column">
 
     <div class="profile-img">
-      <img src="assets/img/image3.jpeg" alt="Kaumah Profile" class="img-fluid rounded-circle" loading="lazy">
+      <picture>
+        <source srcset="assets/img/image3.webp" type="image/webp">
+        <img src="assets/img/image3.jpeg" alt="Kaumah Profile" class="img-fluid rounded-circle" loading="lazy" fetchpriority="high">
+      </picture>
     </div>
 
     <a href="index.html" class="logo d-flex align-items-center justify-content-center">
@@ -222,7 +300,10 @@
         <div class="row gy-5 gx-lg-5 align-items-center">
           <div class="col-lg-5 col-xl-4 text-center pb-4">
             <div class="about-img-card">
-              <img src="assets/img/image3.jpeg" class="img-fluid rounded" alt="Kaumah Tadeo - Full-Stack Developer" loading="lazy">
+              <picture>
+                <source srcset="assets/img/image3.webp" type="image/webp">
+                <img src="assets/img/image3.jpeg" class="img-fluid rounded" alt="Kaumah Tadeo - Full-Stack Developer" loading="lazy">
+              </picture>
               <div class="experience-badge">
                 <span class="exp-number">4+</span>
                 <span class="exp-text">Years of Craft &amp; Experience</span>
@@ -432,7 +513,10 @@
 
           <div class="col-lg-4 col-md-6 portfolio-item isotope-item filter-app">
             <div class="portfolio-content h-100">
-              <img src="assets/img/mflix_web.png" class="img-fluid" alt="MFlix" loading="lazy">
+              <picture>
+                <source srcset="assets/img/mflix_web.webp" type="image/webp">
+                <img src="assets/img/mflix_web.png" class="img-fluid" alt="MFlix" loading="lazy">
+              </picture>
               <div class="portfolio-info">
                 <h4>MFlix</h4>
                 <p>Movie Streaming Platform</p>
@@ -453,7 +537,10 @@
 
           <div class="col-lg-4 col-md-6 portfolio-item isotope-item filter-product">
             <div class="portfolio-content h-100">
-              <img src="assets/img/allegro_web.png" class="img-fluid" alt="Allegro" loading="lazy">
+              <picture>
+                <source srcset="assets/img/allegro_web.webp" type="image/webp">
+                <img src="assets/img/allegro_web.png" class="img-fluid" alt="Allegro" loading="lazy">
+              </picture>
               <div class="portfolio-info">
                 <h4>Allegro</h4>
                 <p>E-commerce Marketplace</p>
@@ -474,7 +561,10 @@
 
           <div class="col-lg-4 col-md-6 portfolio-item isotope-item filter-branding">
             <div class="portfolio-content h-100">
-              <img src="assets/img/engineer_fred_web.png" class="img-fluid" alt="Engineer Fred" loading="lazy">
+              <picture>
+                <source srcset="assets/img/engineer_fred_web.webp" type="image/webp">
+                <img src="assets/img/engineer_fred_web.png" class="img-fluid" alt="Engineer Fred" loading="lazy">
+              </picture>
               <div class="portfolio-info">
                 <h4>Engineer Fred</h4>
                 <p>Construction &amp; Building Services</p>
