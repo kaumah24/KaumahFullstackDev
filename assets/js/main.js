@@ -47,7 +47,7 @@
   if (preloader) {
     const removePreloader = () => preloader.remove();
     window.addEventListener('load', removePreloader);
-    setTimeout(removePreloader, 3000);
+    setTimeout(removePreloader, 1500);
   }
 
   /**
@@ -254,11 +254,12 @@
   updateDynamicInfo();
 
   /**
-   * Modern Formspree Contact Form Submission
+   * WhatsApp Contact Form Submission
+   * Opens WhatsApp with pre-filled message containing form data
    */
   const contactForm = document.getElementById('contact-form');
   if (contactForm) {
-    contactForm.addEventListener('submit', async function(e) {
+    contactForm.addEventListener('submit', function(e) {
       e.preventDefault();
 
       const loadingEl = document.getElementById('form-loading');
@@ -266,47 +267,51 @@
       const successEl = document.getElementById('form-success');
       const submitBtn = document.getElementById('submit-btn');
 
+      // Get form values
+      const name = document.getElementById('name-field').value.trim();
+      const email = document.getElementById('email-field').value.trim();
+      const subject = document.getElementById('subject-field').value.trim();
+      const message = document.getElementById('message-field').value.trim();
+
+      // Validate required fields
+      if (!name || !email || !subject || !message) {
+        if (errorEl) {
+          errorEl.textContent = 'Please fill in all required fields.';
+          errorEl.style.display = 'block';
+        }
+        return;
+      }
+
+      // Validate email format
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) {
+        if (errorEl) {
+          errorEl.textContent = 'Please enter a valid email address.';
+          errorEl.style.display = 'block';
+        }
+        return;
+      }
+
       if (loadingEl) loadingEl.style.display = 'block';
       if (errorEl) errorEl.style.display = 'none';
       if (successEl) successEl.style.display = 'none';
       if (submitBtn) submitBtn.disabled = true;
 
-      const formData = new FormData(contactForm);
+      // Build WhatsApp message
+      const whatsappNumber = '256743626433';
+      const whatsappMessage = `*New Contact Form Submission*\n\n*Name:* ${encodeURIComponent(name)}\n*Email:* ${encodeURIComponent(email)}\n*Subject:* ${encodeURIComponent(subject)}\n*Message:* ${encodeURIComponent(message)}`;
+      const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${whatsappMessage}`;
 
-      try {
-        const response = await fetch(contactForm.action, {
-          method: 'POST',
-          body: formData,
-          headers: {
-            'Accept': 'application/json'
-          }
-        });
+      // Open WhatsApp in new tab
+      window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
 
+      // Show success message
+      setTimeout(() => {
         if (loadingEl) loadingEl.style.display = 'none';
-
-        if (response.ok) {
-          if (successEl) successEl.style.display = 'block';
-          contactForm.reset();
-        } else {
-          const data = await response.json().catch(() => null);
-          if (errorEl) {
-            if (data && data.errors && data.errors.length > 0) {
-              errorEl.textContent = data.errors.map(err => err.message).join(', ');
-            } else {
-              errorEl.textContent = 'Oops! There was a problem submitting your message. Please reach out via WhatsApp or email.';
-            }
-            errorEl.style.display = 'block';
-          }
-        }
-      } catch (err) {
-        if (loadingEl) loadingEl.style.display = 'none';
-        if (errorEl) {
-          errorEl.textContent = 'Network error. Please reach out via WhatsApp or email directly.';
-          errorEl.style.display = 'block';
-        }
-      } finally {
+        if (successEl) successEl.style.display = 'block';
+        contactForm.reset();
         if (submitBtn) submitBtn.disabled = false;
-      }
+      }, 500);
     });
   }
 
@@ -356,6 +361,7 @@
       const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
       if (!isMobile) return;
       installBanner.style.display = 'flex';
+      installBanner.classList.add('is-visible');
     }
 
     installBtn.addEventListener('click', () => {
@@ -369,10 +375,12 @@
         });
       }
       installBanner.style.display = 'none';
+      installBanner.classList.remove('is-visible');
     });
 
     dismissBtn.addEventListener('click', () => {
       installBanner.style.display = 'none';
+      installBanner.classList.remove('is-visible');
     });
 
     // iOS: show an "Add to Home Screen" hint on full load
@@ -386,6 +394,7 @@
               'Install this app: tap Share → Add to Home Screen';
             installBtn.style.display = 'none';
             installBanner.style.display = 'flex';
+            installBanner.classList.add('is-visible');
           }
         }, 2500);
       });
