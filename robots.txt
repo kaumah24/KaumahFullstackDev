@@ -1,5 +1,10 @@
 # https://www.robotstxt.org/robotstxt.html
 User-agent: *
 Allow: /
+Disallow: /assets/vendor/
+Disallow: /assets/scss/
+Disallow: /node_modules/
+Disallow: /.git/
 
 Sitemap: https://kaumahfullstackdeveloper.netlify.app/sitemap.xml
+Host: https://kaumahfullstackdeveloper.netlify.app
