@@ -1,6 +1,9 @@
 (function() {
   "use strict";
 
+  // Global prefers-reduced-motion check
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   /**
    * Header toggle
    */
@@ -72,14 +75,72 @@
   document.addEventListener('scroll', toggleScrollTop);
 
   /**
+   * Scroll Progress Indicator
+   */
+  function initScrollProgress() {
+    const progressBar = document.getElementById('scroll-progress');
+    if (!progressBar) return;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function updateProgress() {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = docHeight > 0 ? scrollTop / docHeight : 0;
+
+      if (prefersReducedMotion) {
+        progressBar.style.transform = `scaleX(${progress})`;
+      } else {
+        progressBar.style.transform = `scaleX(${progress})`;
+      }
+    }
+
+    document.addEventListener('scroll', updateProgress, { passive: true });
+    window.addEventListener('resize', updateProgress);
+    updateProgress(); // Initial
+  }
+  initScrollProgress();
+
+  /**
+   * Copy Email/Phone on Click (Ctrl/Cmd + Click)
+   */
+  function initCopyContact() {
+    const toast = document.getElementById('copy-toast');
+    if (!toast) return;
+
+    document.querySelectorAll('a[href^="mailto:"], a[href^="tel:"]').forEach(link => {
+      link.addEventListener('click', (e) => {
+        // Only trigger on Ctrl/Cmd + click
+        if (!e.ctrlKey && !e.metaKey) return;
+
+        e.preventDefault();
+        const text = link.textContent.trim();
+
+        navigator.clipboard.writeText(text).then(() => {
+          toast.textContent = `Copied: ${text}`;
+          toast.className = 'show success';
+          setTimeout(() => toast.className = '', 2500);
+        }).catch(() => {
+          toast.textContent = 'Failed to copy';
+          toast.className = 'show';
+          setTimeout(() => toast.className = '', 2500);
+        });
+      });
+    });
+  }
+  initCopyContact();
+
+  /**
    * Animation on scroll function and init
    */
   function aosInit() {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     AOS.init({
-      duration: 600,
+      duration: prefersReducedMotion ? 0 : 600,
       easing: 'ease-in-out',
       once: true,
-      mirror: false
+      mirror: false,
+      disable: prefersReducedMotion
     });
   }
   window.addEventListener('load', aosInit);
@@ -93,17 +154,19 @@
     typed_strings = typed_strings.split(',');
     new Typed('.typed', {
       strings: typed_strings,
-      loop: true,
-      typeSpeed: 100,
-      backSpeed: 50,
-      backDelay: 2000
+      loop: !prefersReducedMotion,
+      typeSpeed: prefersReducedMotion ? 0 : 100,
+      backSpeed: prefersReducedMotion ? 0 : 50,
+      backDelay: prefersReducedMotion ? 0 : 2000
     });
   }
 
   /**
    * Initiate Pure Counter
    */
-  new PureCounter();
+  new PureCounter({
+    duration: prefersReducedMotion ? 0 : 2000
+  });
 
   /**
    * Animate the skills items on reveal
@@ -114,7 +177,9 @@
     progressFills.forEach(fill => {
       fill.dataset.targetWidth = fill.dataset.width || '75%';
       fill.style.width = '0%';
-      fill.style.transition = 'width 1.2s cubic-bezier(0.4, 0, 0.2, 1)';
+      if (!prefersReducedMotion) {
+        fill.style.transition = 'width 1.2s cubic-bezier(0.4, 0, 0.2, 1)';
+      }
     });
 
     const observer = new IntersectionObserver((entries, obs) => {
@@ -129,6 +194,14 @@
     }, { threshold: 0.15 });
 
     observer.observe(skillsSection);
+  }
+
+  // Instant fill for reduced motion
+  if (prefersReducedMotion && skillsSection) {
+    const progressFills = document.querySelectorAll('.progress-fill');
+    progressFills.forEach(fill => {
+      fill.style.width = fill.dataset.targetWidth || '75%';
+    });
   }
 
   /**
@@ -329,6 +402,54 @@
         });
     });
   }
+
+  /**
+   * Web Vitals — send Core Web Vitals to Plausible Analytics
+   * https://github.com/GoogleChrome/web-vitals
+   */
+  function initWebVitals() {
+    // Load web-vitals from CDN (ESM)
+    import('https://cdn.jsdelivr.net/npm/web-vitals@4/dist/web-vitals.js')
+      .then(({ onCLS, onFID, onLCP, onTTFB, onINP }) => {
+        function sendToPlausible(name, value, rating) {
+          if (window.plausible) {
+            window.plausible('web-vital', {
+              props: {
+                metric_name: name,
+                metric_value: Math.round(value),
+                metric_rating: rating,
+                metric_delta: Math.round(value),
+              },
+            });
+          }
+          // Also log to console in development
+          console.log(`[Web Vitals] ${name}: ${Math.round(value)}ms (${rating})`);
+        }
+
+        function getRating(name, value) {
+          const thresholds = {
+            LCP: [2500, 4000],
+            FID: [100, 300],
+            CLS: [0.1, 0.25],
+            TTFB: [800, 1800],
+            INP: [200, 500],
+          };
+          const [good, poor] = thresholds[name] || [0, 0];
+          if (value <= good) return 'good';
+          if (value >= poor) return 'poor';
+          return 'needs-improvement';
+        }
+
+        onCLS((metric) => sendToPlausible('CLS', metric.value * 1000, getRating('CLS', metric.value * 1000)));
+        onFID((metric) => sendToPlausible('FID', metric.value, getRating('FID', metric.value)));
+        onLCP((metric) => sendToPlausible('LCP', metric.value, getRating('LCP', metric.value)));
+        onTTFB((metric) => sendToPlausible('TTFB', metric.value, getRating('TTFB', metric.value)));
+        onINP((metric) => sendToPlausible('INP', metric.value, getRating('INP', metric.value)));
+      })
+      .catch((err) => console.warn('Web Vitals failed to load:', err));
+  }
+  // Initialize after load to not block critical path
+  window.addEventListener('load', initWebVitals);
 
   /**
    * PWA install prompt — shows an install banner on full load for capable

@@ -5,6 +5,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (!terminalInput || !terminalOutput || !terminalBody) return;
 
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const history = [];
   let historyIndex = -1;
 
@@ -63,12 +64,30 @@ Type 'help' or click any quick command below.
   function processCommand(cmd) {
     const escapedCmd = escapeHtml(cmd);
     const promptLine = `<div class="terminal-command-line"><span class="terminal-prompt">guest@kaumahdev:~$</span> <span>${escapedCmd}</span></div>`;
-    
+
     let response = "";
     const lowerCmd = cmd.toLowerCase().trim();
 
-    if (lowerCmd === "help") {
-      response = `Available commands:
+    // Show typing indicator (skip if reduced motion)
+    if (!prefersReducedMotion) {
+      const typingIndicator = '<div class="terminal-typing"><span></span><span></span><span></span></div>';
+      terminalOutput.innerHTML += promptLine + typingIndicator;
+      terminalBody.scrollTop = terminalBody.scrollHeight;
+
+      // Simulate thinking time, then show response
+      setTimeout(() => {
+        const typingEl = terminalOutput.querySelector('.terminal-typing');
+        if (typingEl) typingEl.remove();
+        renderResponse();
+      }, 600);
+    } else {
+      terminalOutput.innerHTML += promptLine;
+      renderResponse();
+    }
+
+    function renderResponse() {
+      if (lowerCmd === "help") {
+        response = `Available commands:
   about     - Overview of my background & focus
   skills    - Technical stack & proficiency
   projects  - Featured web & mobile projects
@@ -76,12 +95,12 @@ Type 'help' or click any quick command below.
   contact   - Direct email, phone & social handles
   hire      - Book a debugging or architecture session
   clear     - Clear the terminal screen`;
-    } else if (lowerCmd === "about") {
-      response = `Kaumah | Full-Stack Developer & Software Engineer
+      } else if (lowerCmd === "about") {
+        response = `Kaumah | Full-Stack Developer & Software Engineer
 Location: Kampala, Uganda
 Focus: Scalable web applications, React Native mobile apps, clean APIs & performant systems.`;
-    } else if (lowerCmd === "skills") {
-      response = `Core Technical Stack:
+      } else if (lowerCmd === "skills") {
+        response = `Core Technical Stack:
   [==================] 90%  SEO, Architecture & Performance
   [================= ] 80%  JavaScript / TypeScript / Node.js
   [===============   ] 77%  React Native (iOS & Android)
@@ -89,43 +108,44 @@ Focus: Scalable web applications, React Native mobile apps, clean APIs & perform
   [==============    ] 68%  Java / SQL / Supabase / Firebase
   [===========       ] 55%  Python & Scripting
   [================  ] 82%  UI/UX Design & Responsive Interfaces`;
-    } else if (lowerCmd === "projects") {
-      response = `Featured Projects:
+      } else if (lowerCmd === "projects") {
+        response = `Featured Projects:
   1. MFlix   - Movie Streaming Platform (React, Firebase, Tailwind)
   2. Allegro - Multi-Vendor Marketplace (React, Supabase, Stripe)
   3. Eng. Fred - Construction Services & Lead Gen Platform
 Check out the Portfolio section below for live previews and source code.`;
-    } else if (lowerCmd === "services") {
-      response = `Services Offered:
+      } else if (lowerCmd === "services") {
+        response = `Services Offered:
   - Custom Web Application Design & Engineering
   - Cross-Platform Mobile Apps (React Native)
   - Database Engineering & API Architecture
   - High-Conversion Branding & Motion Design`;
-    } else if (lowerCmd === "hire" || lowerCmd === "book") {
-      response = `Ready to collaborate?
+      } else if (lowerCmd === "hire" || lowerCmd === "book") {
+        response = `Ready to collaborate?
   - Book a Session: Check the 'Book a Session' section below
   - WhatsApp: +256 743 626 433
   - Email: kaumah.ug@gmail.com`;
-    } else if (lowerCmd === "contact" || lowerCmd === "socials") {
-      response = `Direct Channels:
+      } else if (lowerCmd === "contact" || lowerCmd === "socials") {
+        response = `Direct Channels:
   - Email:    kaumah.ug@gmail.com
   - WhatsApp: +256 743 626 433
   - GitHub:   https://github.com/kaumah24
   - LinkedIn: https://linkedin.com/in/kaumah-tadeo-544858350
   - TikTok:   @kaumahfullstackdeveloper`;
-    } else if (lowerCmd === "clear") {
-      terminalOutput.innerHTML = "";
-      return;
-    } else {
-      response = `Command not found: '${escapedCmd}'. Type 'help' to see available commands.`;
-    }
+      } else if (lowerCmd === "clear") {
+        terminalOutput.innerHTML = "";
+        return;
+      } else {
+        response = `Command not found: '${escapedCmd}'. Type 'help' to see available commands.`;
+      }
 
-    terminalOutput.innerHTML += promptLine + `<div class="terminal-response">${response}</div>`;
-    
-    // Auto scroll to bottom
-    setTimeout(() => {
-      terminalBody.scrollTop = terminalBody.scrollHeight;
-    }, 10);
+      terminalOutput.innerHTML += `<div class="terminal-response">${response}</div>`;
+
+      // Auto scroll to bottom
+      setTimeout(() => {
+        terminalBody.scrollTop = terminalBody.scrollHeight;
+      }, 10);
+    }
   }
 
   function escapeHtml(str) {

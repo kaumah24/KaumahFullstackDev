@@ -601,6 +601,45 @@ h6 {
 }
 
 /*--------------------------------------------------------------
+# Scroll Progress Indicator
+--------------------------------------------------------------*/
+#scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent-color), #a78bfa);
+  z-index: 99999;
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform 0.1s linear;
+  pointer-events: none;
+}
+
+/*--------------------------------------------------------------
+# Navmenu Active Indicator
+--------------------------------------------------------------*/
+.navmenu a {
+  position: relative;
+}
+.navmenu a.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 4px;
+  height: 24px;
+  background: var(--accent-color);
+  border-radius: 0 4px 4px 0;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.navmenu a.active::before {
+  opacity: 1;
+}
+
+/*--------------------------------------------------------------
 # Disable aos animation delay on mobile devices
 --------------------------------------------------------------*/
 @media screen and (max-width: 768px) {
@@ -1911,6 +1950,7 @@ section,
 .whatsapp-float i {
   font-size: 28px;
   margin-right: 10px;
+  line-height: 1;
 }
 
 .whatsapp-float span {
@@ -1919,10 +1959,67 @@ section,
   white-space: nowrap;
 }
 
+/* Pulse animation — draws attention, pauses on hover */
+@keyframes whatsapp-pulse {
+  0%, 100% { box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3), 0 0 0 0 rgba(37, 211, 102, 0.4); }
+  50% { box-shadow: 0 4px 25px rgba(37, 211, 102, 0.5), 0 0 0 12px rgba(37, 211, 102, 0); }
+}
+.whatsapp-float {
+  animation: whatsapp-pulse 2.5s ease-in-out infinite;
+}
 .whatsapp-float:hover {
+  animation-play-state: paused;
   background-color: #128c7e;
   transform: scale(1.05);
   color: #FFF;
+}
+
+/* Desktop tooltip */
+@media (min-width: 769px) {
+  .whatsapp-float {
+    position: relative;
+  }
+  .whatsapp-float::before {
+    content: attr(data-tooltip);
+    position: absolute;
+    right: calc(100% + 12px);
+    top: 50%;
+    transform: translateY(-50%) translateX(8px);
+    background: var(--surface-color);
+    color: var(--default-color);
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    z-index: 10000;
+  }
+  .whatsapp-float::after {
+    content: '';
+    position: absolute;
+    right: calc(100% + 4px);
+    top: 50%;
+    transform: translateY(-50%);
+    border: 6px solid transparent;
+    border-left-color: var(--surface-color);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+    z-index: 10000;
+  }
+  .whatsapp-float:hover::before,
+  .whatsapp-float:hover::after {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0);
+  }
+  .whatsapp-float:hover::after {
+    transform: translateY(-50%);
+  }
 }
 
 @media (max-width: 768px) {
@@ -1930,19 +2027,38 @@ section,
     display: none;
   }
   .whatsapp-float {
-    padding: 12px;
+    /* Perfect circle on mobile: 56x56px with 50% border-radius */
+    width: 56px;
+    height: 56px;
+    padding: 0;
+    border-radius: 50%;
     bottom: 20px;
     right: 20px;
     left: auto;
+    justify-content: center;
   }
   .whatsapp-float i {
     margin-right: 0;
+    font-size: 26px;
   }
 
   /* Move WhatsApp button up when PWA banner is visible */
   .pwa-install-banner[style*="flex"] + .whatsapp-float,
   .pwa-install-banner:not([style*="none"]) + .whatsapp-float {
     bottom: 90px;
+  }
+}
+
+/* Desktop: ensure pill shape stays clean when text is present */
+@media (min-width: 769px) {
+  .whatsapp-float {
+    min-width: 56px;
+    height: 56px;
+    padding: 0 24px;
+    justify-content: center;
+  }
+  .whatsapp-float i {
+    flex-shrink: 0;
   }
 }
 
@@ -2269,6 +2385,28 @@ section,
   margin-top: auto;
 }
 
+/* Typing indicator */
+.terminal-typing {
+  display: flex;
+  gap: 3px;
+  padding-left: 2px;
+  margin-bottom: 8px;
+}
+.terminal-typing span {
+  width: 6px;
+  height: 6px;
+  background: var(--accent-color);
+  border-radius: 50%;
+  animation: typing-bounce 1.4s ease-in-out infinite both;
+}
+.terminal-typing span:nth-child(2) { animation-delay: 0.2s; }
+.terminal-typing span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes typing-bounce {
+  0%, 80%, 100% { transform: scale(0.8); opacity: 0.5; }
+  40% { transform: scale(1.2); opacity: 1; }
+}
+
 .terminal-prompt {
   color: var(--accent-color);
   margin-right: 6px;
@@ -2554,6 +2692,37 @@ section,
   .skill-item {
     padding: 28px 20px;
   }
+}
+
+/*--------------------------------------------------------------
+# Toast Notifications (Copy Feedback)
+--------------------------------------------------------------*/
+#copy-toast {
+  position: fixed;
+  bottom: 90px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--surface-color);
+  color: var(--default-color);
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  z-index: 100000;
+}
+#copy-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+#copy-toast.success {
+  border-color: #059652;
+  background: rgba(5, 150, 82, 0.15);
+  color: #34d399;
 }
 
 
